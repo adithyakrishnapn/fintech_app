@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import PaymentStatus from '../components/PaymentStatus';
+import { verifyPayment } from '../services/paymentsService';
+import { toast } from 'react-toastify';
 
 function useQuery() {
   const { search } = useLocation();
@@ -54,8 +56,20 @@ export default function Pay() {
       name: 'Fintech App',
       description: desc,
       notes: { to },
-      handler: function (response) {
-        setPaymentStatus({ status: 'success', message: 'Payment successful', title: 'Paid!' });
+      handler: async function (response) {
+        try {
+          const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = response;
+          await verifyPayment({
+            razorpay_payment_id,
+            razorpay_order_id,
+            razorpay_signature
+          });
+          setPaymentStatus({ status: 'success', message: 'Payment successful and wallet updated', title: 'Paid!' });
+        } catch (err) {
+          console.error('Verify payment failed', err);
+          toast.error(err?.response?.data?.message || 'Payment succeeded but wallet update failed');
+          setPaymentStatus({ status: 'failure', message: 'Payment succeeded but wallet update failed', title: 'Verify Failed' });
+        }
       },
       modal: {
         ondismiss: function () {

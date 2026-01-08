@@ -98,7 +98,7 @@ function Home() {
             <div>
               <p className="text-gray-300 text-sm font-medium mb-1">Total Balance</p>
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-display font-bold text-white tracking-tight">${balance.total.toLocaleString()}</span>
+                <span className="text-4xl font-display font-bold text-white tracking-tight">₹{balance.total.toLocaleString()}</span>
                 {balance.change && (
                   <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full font-medium">
                     {balance.change}
@@ -196,7 +196,7 @@ function Home() {
                 </div>
               </div>
               <span className={`font-bold font-display ${tx.type === 'received' ? 'text-green-400' : 'text-white'}`}>
-                {tx.type === 'received' ? '+' : '-'}${tx.amount}
+                {tx.type === 'received' ? '+' : '-'}₹{tx.amount}
               </span>
             </div>
           ))}

@@ -47,7 +47,7 @@ function UserDashboard() {
               </div>
               <div className="z-10">
                 <p className="text-white/70 text-sm mb-2 tracking-widest font-mono">**** **** **** {card.last4}</p>
-                <p className="text-3xl font-display font-bold text-white tracking-tight">${card.balance.toLocaleString()}</p>
+                <p className="text-3xl font-display font-bold text-white tracking-tight">₹{card.balance.toLocaleString()}</p>
               </div>
             </div>
           ))}
@@ -69,7 +69,7 @@ function UserDashboard() {
             <ArrowDownLeftIcon className="w-6 h-6" />
           </div>
           <p className="text-gray-400 text-xs font-medium mb-1">Income</p>
-          <p className="text-2xl font-bold text-white">$4,500</p>
+          <p className="text-2xl font-bold text-white">₹4,500</p>
         </div>
         <div className="glass p-5 rounded-3xl flex flex-col relative overflow-hidden">
           <div className="absolute top-0 right-0 w-20 h-20 bg-red-500/10 rounded-full blur-xl -mr-10 -mt-10"></div>
@@ -77,7 +77,7 @@ function UserDashboard() {
             <ArrowUpRightIcon className="w-6 h-6" />
           </div>
           <p className="text-gray-400 text-xs font-medium mb-1">Expense</p>
-          <p className="text-2xl font-bold text-white">$1,240</p>
+          <p className="text-2xl font-bold text-white">₹1,240</p>
         </div>
       </div>
 

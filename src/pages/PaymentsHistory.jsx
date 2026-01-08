@@ -65,7 +65,7 @@ export default function PaymentsHistory() {
               <span className={`font-bold font-display ${
                 tx.type === 'received' || tx.type === 'credit' ? 'text-green-400' : 'text-white'
               }`}>
-                {tx.type === 'received' || tx.type === 'credit' ? '+' : '-'}${tx.amount.toFixed(2)}
+                {tx.type === 'received' || tx.type === 'credit' ? '+' : '-'}₹{tx.amount.toFixed(2)}
               </span>
               {tx.category && (
                 <p className="text-xs text-gray-500 capitalize">{tx.category}</p>

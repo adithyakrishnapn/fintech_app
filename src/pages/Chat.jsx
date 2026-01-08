@@ -14,7 +14,7 @@ export default function Chat() {
         <div className="space-y-2">
           <div className="p-4 rounded-2xl bg-white/10 border-l-4 border-primary cursor-pointer hover:bg-white/15 transition">
             <p className="font-bold text-white">Alice</p>
-            <p className="text-xs text-gray-400 truncate">You requested $12</p>
+            <p className="text-xs text-gray-400 truncate">You requested ₹12</p>
           </div>
           <div className="p-4 rounded-2xl hover:bg-white/5 cursor-pointer transition">
             <p className="font-bold text-gray-300">Bob</p>

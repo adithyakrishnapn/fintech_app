@@ -14,7 +14,7 @@ export default function PaymentItem({ tx }) {
         </div>
       </div>
       <div className={`font-bold font-mono ${tx.type === 'received' ? 'text-green-400' : 'text-white'}`}>
-        {tx.type === 'received' ? '+' : '-'}${tx.amount}
+        {tx.type === 'received' ? '+' : '-'}₹{tx.amount}
       </div>
     </div>
   )
