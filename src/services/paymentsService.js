@@ -40,6 +40,10 @@ export async function getBalance() {
   return get('/wallet/balance');
 }
 
+export async function getPaymentLinkDetails(token) {
+  return get(`/payments/link-details?token=${encodeURIComponent(token)}`);
+}
+
 export default {
   createOrder,
   createPaymentLink,
@@ -47,4 +51,5 @@ export default {
   withdrawToUpi,
   getTransactions,
   getBalance,
+  getPaymentLinkDetails,
 };

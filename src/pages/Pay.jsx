@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import PaymentStatus from '../components/PaymentStatus';
-import { verifyPayment } from '../services/paymentsService';
+import { verifyPayment, getPaymentLinkDetails } from '../services/paymentsService';
 import { toast } from 'react-toastify';
 
 function useQuery() {
@@ -22,12 +22,8 @@ function loadRazorpayScript(src) {
 
 export default function Pay() {
   const q = useQuery();
-  const orderId = q.get('orderId') || '';
-  const key_id = q.get('key_id') || '';
-  const amount = Number(q.get('amount') || 0);
-  const currency = q.get('currency') || 'INR';
-  const desc = q.get('desc') || 'Payment';
-  const to = q.get('to') || '';
+  const token = q.get('token') || '';
+  const [details, setDetails] = useState({ orderId: '', key_id: '', amount: 0, currency: 'INR', desc: 'Payment', to: '', displayAmount: 0 });
   const [ready, setReady] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState({ status: 'idle', message: '', title: '' });
 
@@ -38,11 +34,45 @@ export default function Pay() {
     });
   }, []);
 
+  // Resolve tokenized link or fallback to query params
+  useEffect(() => {
+    const resolve = async () => {
+      try {
+        if (token) {
+          const d = await getPaymentLinkDetails(token);
+          setDetails({
+            orderId: d.orderId,
+            key_id: d.key_id,
+            amount: Number(d.amount || 0),
+            currency: d.currency || 'INR',
+            desc: d.desc || 'Payment',
+            to: d.to || '',
+            displayAmount: Number(d.displayAmount || 0)
+          });
+          return;
+        }
+        // fallback: use query params (legacy)
+        const orderId = q.get('orderId') || '';
+        const key_id = q.get('key_id') || '';
+        const amount = Number(q.get('amount') || 0);
+        const currency = q.get('currency') || 'INR';
+        const desc = q.get('desc') || 'Payment';
+        const to = q.get('to') || '';
+        setDetails({ orderId, key_id, amount, currency, desc, to, displayAmount: Number(q.get('amount') || 0) });
+      } catch (err) {
+        console.error('Failed to resolve payment link', err);
+        setPaymentStatus({ status: 'failure', message: err?.response?.data?.message || 'Invalid or expired link' });
+      }
+    };
+    resolve();
+  }, [token, q]);
+
   const launch = useCallback(() => {
     if (!window.Razorpay) {
       setPaymentStatus({ status: 'failure', message: 'Payment SDK not ready' });
       return;
     }
+    const { key_id, orderId, amount, currency, desc, to } = details;
     if (!key_id || !orderId) {
       setPaymentStatus({ status: 'failure', message: 'Missing payment details' });
       return;
@@ -51,7 +81,7 @@ export default function Pay() {
     const options = {
       key: key_id,
       order_id: orderId,
-      amount: amount, // should be in smallest unit as created in order
+      amount: amount, // paise
       currency,
       name: 'Fintech App',
       description: desc,
@@ -81,7 +111,7 @@ export default function Pay() {
 
     const rz = new window.Razorpay(options);
     rz.open();
-  }, [key_id, orderId, amount, currency, desc, to]);
+  }, [details]);
 
   return (
     <div className="p-6 w-full min-h-[80vh] flex flex-col items-center justify-center animate-fade-in gap-6 relative">
@@ -99,18 +129,18 @@ export default function Pay() {
 
       <div className="glass p-6 rounded-3xl border border-white/10 text-center">
         <div className="text-gray-400 text-xs">Amount</div>
-        <div className="text-white font-bold text-3xl">{currency} {amount}</div>
+        <div className="text-white font-bold text-3xl">₹ {details.displayAmount}</div>
       </div>
 
       <button
-        disabled={!ready || !orderId || !key_id}
+        disabled={!ready || !details.orderId || !details.key_id}
         onClick={launch}
         className="px-6 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-600 text-white font-bold disabled:opacity-50"
       >
         {ready ? 'Pay Now' : 'Loading…'}
       </button>
 
-      {!orderId || !key_id ? (
+      {!details.orderId || !details.key_id ? (
         <p className="text-xs text-red-400">Missing order information.</p>
       ) : null}
     </div>
