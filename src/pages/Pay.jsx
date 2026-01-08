@@ -124,7 +124,7 @@ export default function Pay() {
 
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-display font-bold text-white">Complete Payment</h1>
-        <p className="text-gray-400 text-sm">{desc}{to ? ` • To: ${to}` : ''}</p>
+        <p className="text-gray-400 text-sm">{details.desc}{details.to ? ` • To: ${details.to}` : ''}</p>
       </div>
 
       <div className="glass p-6 rounded-3xl border border-white/10 text-center">
