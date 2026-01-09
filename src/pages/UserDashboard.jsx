@@ -3,6 +3,7 @@ import { walletService } from '../services/walletService';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import PinModal from '../components/PinModal';
 import {
   PaymentIcon,
   LockIcon,
@@ -19,6 +20,7 @@ function UserDashboard() {
   const navigate = useNavigate();
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showPinModal, setShowPinModal] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -29,8 +31,38 @@ function UserDashboard() {
     fetchData();
   }, []);
 
+  const handleSetPin = async (pin) => {
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL;
+      const res = await fetch(`${apiUrl}/auth/set-pin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        toast.success("Transaction PIN set successfully");
+        setShowPinModal(false);
+      } else {
+        toast.error(data.message || "Failed to set PIN");
+      }
+    } catch (error) {
+      console.error("Set PIN error", error);
+      toast.error("Something went wrong");
+    }
+  };
+
   return (
     <div className="p-6 w-full space-y-8 animate-fade-in pb-20">
+      <PinModal
+        isOpen={showPinModal}
+        onClose={() => setShowPinModal(false)}
+        onConfirm={handleSetPin}
+        title="Set Transaction PIN"
+      />
+
       <h1 className="text-2xl font-display font-bold text-white">My Wallet</h1>
 
       {/* Cards Carousel - Improved Snapping */}
@@ -85,7 +117,8 @@ function UserDashboard() {
       <div className="glass-card rounded-3xl p-2 overflow-hidden">
         {[
           { label: 'Payment Methods', icon: PaymentIcon },
-          { label: 'Security', icon: LockIcon },
+          { label: 'Set Transaction PIN', icon: LockIcon, action: 'pin' },
+          //   { label: 'Security', icon: LockIcon },
           { label: 'Notifications', icon: BellIcon },
           { label: 'Help & Support', icon: HelpIcon },
           { label: 'Logout', icon: LogoutIcon, action: 'logout', color: 'text-red-400', hoverBg: 'hover:bg-red-500/10' }
@@ -100,6 +133,8 @@ function UserDashboard() {
                 console.error('Logout error:', err);
                 toast.error('Logout failed');
               }
+            } else if (item.action === 'pin') {
+              setShowPinModal(true);
             } else {
               toast.info(item.label);
             }

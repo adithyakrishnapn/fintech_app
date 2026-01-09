@@ -3,6 +3,7 @@ import { usePayments } from '../hooks/usePayments';
 import { RequestIcon } from '../components/IconPack';
 import PaymentStatus from '../components/PaymentStatus';
 import { createRequestLink } from '../services/paymentsService';
+import PinModal from '../components/PinModal';
 
 export default function Request() {
   const [from, setFrom] = useState('');
@@ -11,13 +12,19 @@ export default function Request() {
   const [paymentStatus, setPaymentStatus] = useState({ status: 'idle', message: '', title: '' });
   const { loading } = usePayments();
   const [shareUrl, setShareUrl] = useState('');
+  const [showPinModal, setShowPinModal] = useState(false);
 
-  const handleRequest = async (e) => {
+  const handleRequestClick = (e) => {
     e.preventDefault();
+    setShowPinModal(true);
+  }
+
+  const handleConfirmPin = async (pin) => {
+    setShowPinModal(false);
     try {
       setShareUrl('');
 
-      const linkRes = await createRequestLink({ amount: Number(amount), description: message, to: from });
+      const linkRes = await createRequestLink({ amount: Number(amount), description: message, to: from, pin });
       const payUrl = linkRes?.payUrl;
 
       if (!payUrl) {
@@ -35,6 +42,12 @@ export default function Request() {
 
   return (
     <div className="p-6 w-full min-h-[80vh] flex flex-col animate-fade-in relative">
+      <PinModal
+        isOpen={showPinModal}
+        onClose={() => setShowPinModal(false)}
+        onConfirm={handleConfirmPin}
+      />
+
       <PaymentStatus
         status={paymentStatus.status}
         message={paymentStatus.message}
@@ -44,7 +57,7 @@ export default function Request() {
 
       <h1 className="text-2xl font-display font-bold text-white mb-8">Request Money</h1>
 
-      <form onSubmit={handleRequest} className="space-y-6 flex-1">
+      <form onSubmit={handleRequestClick} className="space-y-6 flex-1">
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-400 ml-1">From (Email / UPI ID)</label>
           <input

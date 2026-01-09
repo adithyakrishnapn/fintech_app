@@ -27,10 +27,10 @@ export function usePayments() {
     } finally { setLoading(false); }
   }, []);
 
-  const transfer = useCallback(async (toUserId, amount) => {
+  const transfer = useCallback(async (toUserId, amount, pin) => {
     setLoading(true); setError(null);
     try {
-      const res = await paymentsService.transfer(toUserId, amount);
+      const res = await paymentsService.transfer(toUserId, amount, pin);
       return res;
     } catch (err) {
       setError(err);

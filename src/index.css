@@ -1,6 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
+/* Hide password reveal button in Edge/IE */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+/* Hide in Chrome/Safari/Newer Edge usually handled by appearance-none but explicit check helps */
+input[type="password"]::-webkit-password-toggle-button {
+    display: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
 @theme {
   --font-sans: 'Inter', sans-serif;
   --font-display: 'Outfit', sans-serif;

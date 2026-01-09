@@ -14,8 +14,8 @@ export async function createPaymentLink(payload) {
   return post('/payments/create-payment-link', payload);
 }
 
-export async function transfer(toUserId, amount) {
-  return post('/wallet/transfer', { toUserId, amount });
+export async function transfer(toUserId, amount, pin) {
+  return post('/wallet/transfer', { toUserId, amount, pin });
 }
 
 export async function withdrawToUpi(amount, upiId) {
@@ -29,6 +29,7 @@ export async function verifyPayment(payload) {
 
 // Create a request link hosted on our site (not Razorpay short URL)
 export async function createRequestLink(payload) {
+  // payload: { amount, description, to, pin }
   return post('/payments/request-link', payload);
 }
 
